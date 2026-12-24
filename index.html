@@ -253,6 +253,7 @@ body.nav #hzbtn{display:flex}
   <div class="box" role="dialog" aria-label="Nustatymai">
     <div class="row"><b style="flex:1;font:700 22px 'Barlow Condensed'">Nustatymai</b><button class="ic" data-act="closeSet" aria-label="Uždaryti">✕</button></div>
     <a class="btn pri" style="display:flex;text-align:center;text-decoration:none;margin:8px 0;color:#fff;font-size:17px" href="https://revolut.me/andriustuz" target="_blank" rel="noopener">☕ Paremti autorių (Revolut)</a>
+    <a class="btn" style="display:flex;text-decoration:none;margin:0 0 8px;color:inherit;font-size:16px" href="mailto:andrius.tuzikas@gmail.com?subject=%C5%BDvyrkelis%20%E2%80%93%20pasi%C5%ABlymas&amp;body=K%C4%85%20pasteb%C4%97jai%20arba%20k%C4%85%20si%C5%ABlai%20patobulinti%3A%0A%0A%0AKur%20%28vieta%2C%20mar%C5%A1rutas%29%2C%20jei%20aktualu%3A%0A">💬 Pasiūlyti patobulinimą</a>
     <label for="sKey">Google Maps API raktas</label>
     <input type="password" id="sKey" placeholder="AIza…" autocomplete="off">
     <p>Google žemėlapiams (kelių, palydovo, hibridiniam, reljefo) reikia nemokamo rakto su įjungta <b>Map Tiles API</b>: <a href="https://console.cloud.google.com/google/maps-apis/api-list" target="_blank" rel="noopener">Google Cloud konsolė</a>. Raktas saugomas tik šiame įrenginyje. Be rakto veikia OSM, topo ir Esri palydovo žemėlapiai.</p>
@@ -1032,7 +1033,7 @@ function drawElev(){
 }
 function renderMy(){
  const list=LS.get('saved',[]);
- let h=`<div class="ex"><button class="btn sm" data-act="free">Važiuoti be maršruto (kamerų įspėjimai)</button></div>${instEv?'<div class="ex"><button class="btn pri sm" data-act="install">Įdiegti programėlę telefone</button></div>':''}<div class="ex"><button class="btn sm" data-act="imp">Įkelti GPX</button><button class="btn sm" data-act="openSet">Nustatymai</button><a class="btn sm" style="text-decoration:none;color:inherit" href="https://revolut.me/andriustuz" target="_blank" rel="noopener">☕ Paremti autorių</a></div>`;
+ let h=`<div class="ex"><button class="btn sm" data-act="free">Važiuoti be maršruto (kamerų įspėjimai)</button></div>${instEv?'<div class="ex"><button class="btn pri sm" data-act="install">Įdiegti programėlę telefone</button></div>':''}<div class="ex"><button class="btn sm" data-act="imp">Įkelti GPX</button><button class="btn sm" data-act="openSet">Nustatymai</button><a class="btn sm" style="text-decoration:none;color:inherit" href="https://revolut.me/andriustuz" target="_blank" rel="noopener">☕ Paremti autorių</a><a class="btn sm" style="text-decoration:none;color:inherit" href="mailto:andrius.tuzikas@gmail.com?subject=%C5%BDvyrkelis%20%E2%80%93%20pasi%C5%ABlymas&amp;body=K%C4%85%20pasteb%C4%97jai%20arba%20k%C4%85%20si%C5%ABlai%20patobulinti%3A%0A%0A%0AKur%20%28vieta%2C%20mar%C5%A1rutas%29%2C%20jei%20aktualu%3A%0A">💬 Pasiūlyti patobulinimą</a></div>`;
  const dr=LS.get('recDraft',null);
  if(dr&&dr.pts&&dr.pts.length>1&&!REC.on)h+=`<div class="mine"><div><b class="warn">Neišsaugotas įrašas</b><small>${km(dr.dist)} · ${new Date(dr.t0).toLocaleString('lt-LT')}</small></div><button class="btn sm" data-act="draftSave">Išsaugoti</button><button class="ic" data-act="draftDel" aria-label="Ištrinti">✕</button></div>`;
  const trs=LS.get('tracks',[]);
