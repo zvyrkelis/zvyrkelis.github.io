@@ -744,7 +744,7 @@ async function computeAll(){
  const my=++seq,nog=S.nogos.slice();
  busy(true);$('#sumline').textContent='Skaičiuojami 3 maršruto variantai…';
  /* visi trys variantai skaičiuojami vienu metu; nepavykę dėl serverio apkrovos – dar kartą po vieną */
- let done=0;const got=[];const one=L=>brRoute(L,wpsFor(L.id+'-0').filter(Boolean),nog,0).then(g=>{done++;const x=analyze(g,L,0);if(my===seq){got.push(x);try{const prev=S.sel;S.routes=dedupe(got.slice().sort((a,b)=>LEVELS.indexOf(a.L)-LEVELS.indexOf(b.L)));S.err=null;S.routes.forEach(finalize);if(!S.routes.some(r=>r.key===prev))S.sel=(S.routes.find(r=>String(r.L.id)===(prev||'2-0').split('-')[0])||S.routes[0]).key;render(done===1)}catch(e){}$('#sumline').textContent=done<3?`Apskaičiuota ${done} iš 3 variantų… (gali jau žiūrėti)`:'Baigiama…'}return x});
+ const want=S.sel?S.sel.split('-')[0]:'2';let autoSel=S.sel,done=0;const got=[];const one=L=>brRoute(L,wpsFor(L.id+'-0').filter(Boolean),nog,0).then(g=>{done++;const x=analyze(g,L,0);if(my===seq){got.push(x);try{const prev=S.sel;S.routes=dedupe(got.slice().sort((a,b)=>LEVELS.indexOf(a.L)-LEVELS.indexOf(b.L)));S.err=null;S.routes.forEach(finalize);if(prev===autoSel||!S.routes.some(r=>r.key===prev)){S.sel=(S.routes.find(r=>String(r.L.id)===want)||S.routes[0]).key;autoSel=S.sel}render(done===1)}catch(e){}$('#sumline').textContent=done<3?`Apskaičiuota ${done} iš 3 variantų… (gali jau žiūrėti)`:'Baigiama…'}return x});
  const res=await Promise.allSettled(LEVELS.map(one));
  for(let i=0;i<res.length;i++){
   if(my!==seq)return;
@@ -757,7 +757,7 @@ async function computeAll(){
  busy(false);
  const ok=[],err=[];
  res.forEach(r=>r.status==='fulfilled'?ok.push(r.value):err.push(r.reason&&r.reason.message||String(r.reason)));
- const prevLvl=S.sel?S.sel.split('-')[0]:'2';
+ const prevLvl=(S.sel&&S.sel!==autoSel)?S.sel.split('-')[0]:want;
  S.routes=dedupe(ok);
  S.err=ok.length?null:(err[0]||'Nepavyko apskaičiuoti');
  S.routes.forEach(finalize);
