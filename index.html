@@ -333,7 +333,20 @@ const savePst=()=>LS.set('pst',{rm:[...pst.rm],off:[...pst.off],rmv:[...pst.rmv]
 /* atsarginis (supaprastintas) profilis, jei serveris nepriima pilno */
 const SAFE={paved:['asphalt','concrete','paved','paving_stones','sett','cobblestone'],soft:['ground','dirt','earth','grass'],hard:['sand','mud'],mvno:['no','private'],block:['bollard','block'],gate:['gate','lift_gate'],smb:[],smvb:[],smh:[],ford:[],path:[],road:['unclassified','residential','service','living_street']};
 /* atsarginis režimas prisimenamas savaitę, kad kiekvieną kartą nereikėtų bandyti iš naujo */
-let safeMode=(()=>{const s=LS.get('safeMode',null);return !!(s&&Date.now()-s<7*864e5)})();
+let safeMode=(()=>{const s=LS.get('safeMode',null);return !!(s&&Date.now()-s<864e5)})();
+/* brouter.de riboja vienu metu vykdomas užklausas – leidžiam ne daugiau 2, o tuščias 500 (serveris užimtas) kartojam */
+let brAct=0;const brQ=[];
+function brSlot(){return new Promise(r=>{if(brAct<2){brAct++;r()}else brQ.push(r)})}
+function brFree(){const n=brQ.shift();if(n)n();else brAct--}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function brFetch(url,opts,ms){
+ for(let k=0;;k++){
+  await brSlot();let r,t;
+  try{r=await fetchT(url,opts,ms);t=await r.text()}finally{brFree()}
+  if(r.status>=500&&!t.trim()&&k<3){await sleep(700*(k+1)+Math.random()*500);continue}
+  return {ok:r.ok,status:r.status,text:t};
+ }
+}
 function fetchT(url,opts,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,Object.assign({},opts||{},{signal:c.signal})).finally(()=>clearTimeout(t))}
 function cnd(k,g){if(pst.off.has(k))return 'false';const src=(safeMode&&SAFE[g])?SAFE[g]:GRP[g];const l=src.filter(v=>!pst.rm.has(k+'='+v)&&!pst.rmv.has(v));return l.length?k+'='+l.join('|'):'false'}
 const OR=(...a)=>a.reduce((x,y)=>`or ${x} ${y}`);
@@ -392,7 +405,7 @@ const PID=LS.get('pid',{});const savePid=()=>LS.set('pid',PID);
 async function uploadProfile(L){
  for(let k=0;k<14;k++){
   let j;
-  try{const r=await fetchT(BR+'/profile',{method:'POST',body:profileText(L)},20000);const t=await r.text();try{j=JSON.parse(t)}catch(e){j={error:t||('HTTP '+r.status)}}}
+  try{const r=await brFetch(BR+'/profile',{method:'POST',body:profileText(L)},20000);const t=r.text;try{j=JSON.parse(t)}catch(e){j={error:t||('HTTP '+r.status)}}}
   catch(e){throw new Error('Nepavyko pasiekti maršrutų serverio (brouter.de). Patikrink internetą.')}
   if(j.profileid)return j.profileid;
   if(!tune(String(j.error||'')))throw new Error('Profilio klaida: '+String(j.error||'').slice(0,160));
@@ -409,8 +422,8 @@ async function brRoute(L,wps,nogos,alt){
  const go=async pid=>{
   let u=`${BR}?lonlats=${ll}&profile=${pid}&alternativeidx=${alt}&format=geojson`;
   if(nogos.length)u+='&nogos='+nogos.map(n=>`${n.lng.toFixed(6)},${n.lat.toFixed(6)},${Math.round(n.r)}`).join('|');
-  let r;try{r=await fetchT(u,{},60000)}catch(e){throw new Error(e.name==='AbortError'?'Maršrutų serveris per ilgai neatsako – bandyk dar kartą arba trumpesnį maršrutą.':'Nepavyko pasiekti maršrutų serverio. Patikrink internetą.')}
-  const t=await r.text();
+  let r;try{r=await brFetch(u,{},60000)}catch(e){throw new Error(e.name==='AbortError'?'Maršrutų serveris per ilgai neatsako – bandyk dar kartą arba trumpesnį maršrutą.':'Nepavyko pasiekti maršrutų serverio. Patikrink internetą.')}
+  const t=r.text;
   if(!r.ok||t.trim()[0]!=='{'){const err=new Error(t.trim().slice(0,220)||('serveris grąžino klaidą HTTP '+r.status));err.empty=!t.trim();err.status=r.status;throw err}
   return JSON.parse(t);
  };
@@ -418,6 +431,7 @@ async function brRoute(L,wps,nogos,alt){
  for(let k=0;k<6;k++){
   try{return await go(await getPid(L,!!last&&last.reup))}
   catch(e){
+   if(last&&last.reup2)e.reup2=true;
    last=e;
    const msg=e.message||'';
    if(/per ilgai|Nepavyko pasiekti|watchdog|timeout|killed/i.test(msg))throw new Error(/watchdog|killed|timeout/i.test(msg)?'Maršrutų serveris užtruko per ilgai – pabandyk dar kartą arba pridėk tarpinį tašką.':msg);
@@ -425,7 +439,8 @@ async function brRoute(L,wps,nogos,alt){
    if(/datafile|rd5/i.test(msg))throw new Error('Šiai vietovei serveryje nėra žemėlapio duomenų.');
    if(tune(msg)){e.reup=true;continue}
    if(/profile|custom|not found/i.test(msg)&&k<2){e.reup=true;continue}
-   if(!safeMode&&(e.empty||e.status>=500)){safeMode=true;LS.set('safeMode',Date.now());for(const id in PID)delete PID[id];savePid();continue}
+   if(e.empty&&!e.reup2){e.reup=true;e.reup2=true;continue}
+   if(!safeMode&&!e.empty&&e.status>=500){safeMode=true;LS.set('safeMode',Date.now());for(const id in PID)delete PID[id];savePid();continue}
    break;
   }
  }
@@ -729,7 +744,7 @@ async function computeAll(){
  const my=++seq,nog=S.nogos.slice();
  busy(true);$('#sumline').textContent='Skaičiuojami 3 maršruto variantai…';
  /* visi trys variantai skaičiuojami vienu metu; nepavykę dėl serverio apkrovos – dar kartą po vieną */
- let done=0;const one=L=>brRoute(L,wpsFor(L.id+'-0').filter(Boolean),nog,0).then(g=>{done++;if(my===seq)$('#sumline').textContent=`Apskaičiuota ${done} iš 3 variantų…`;return analyze(g,L,0)});
+ let done=0;const got=[];const one=L=>brRoute(L,wpsFor(L.id+'-0').filter(Boolean),nog,0).then(g=>{done++;const x=analyze(g,L,0);if(my===seq){got.push(x);try{const prev=S.sel;S.routes=dedupe(got.slice().sort((a,b)=>LEVELS.indexOf(a.L)-LEVELS.indexOf(b.L)));S.err=null;S.routes.forEach(finalize);if(!S.routes.some(r=>r.key===prev))S.sel=(S.routes.find(r=>String(r.L.id)===(prev||'2-0').split('-')[0])||S.routes[0]).key;render(done===1)}catch(e){}$('#sumline').textContent=done<3?`Apskaičiuota ${done} iš 3 variantų… (gali jau žiūrėti)`:'Baigiama…'}return x});
  const res=await Promise.allSettled(LEVELS.map(one));
  for(let i=0;i<res.length;i++){
   if(my!==seq)return;
