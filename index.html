@@ -1033,7 +1033,7 @@ function drawElev(){
 }
 function renderMy(){
  const list=LS.get('saved',[]);
- let h=`<div class="ex"><button class="btn sm" data-act="free">Važiuoti be maršruto (kamerų įspėjimai)</button></div>${instEv?'<div class="ex"><button class="btn pri sm" data-act="install">Įdiegti programėlę telefone</button></div>':''}<div class="ex"><button class="btn sm" data-act="imp">Įkelti GPX</button><button class="btn sm" data-act="openSet">Nustatymai</button><a class="btn sm" style="text-decoration:none;color:inherit" href="https://revolut.me/andriustuz" target="_blank" rel="noopener">☕ Paremti autorių</a><a class="btn sm" style="text-decoration:none;color:inherit" href="mailto:andriux29@gmail.com?subject=%C5%BDvyrkelis%20%E2%80%93%20pasi%C5%ABlymas&amp;body=K%C4%85%20pasteb%C4%97jai%20arba%20k%C4%85%20si%C5%ABlai%20patobulinti%3A%0A%0A%0AKur%20%28vieta%2C%20mar%C5%A1rutas%29%2C%20jei%20aktualu%3A%0A">💬 Pasiūlyti patobulinimą</a></div>`;
+ let h=`<div class="ex"><button class="btn sm" data-act="free">Važiuoti be maršruto (kamerų įspėjimai)</button></div>${isApp()?'':'<div class="ex"><button class="btn pri sm" data-act="install">Įdiegti programėlę telefone</button></div>'}<div class="ex"><button class="btn sm" data-act="imp">Įkelti GPX</button><button class="btn sm" data-act="openSet">Nustatymai</button><a class="btn sm" style="text-decoration:none;color:inherit" href="https://revolut.me/andriustuz" target="_blank" rel="noopener">☕ Paremti autorių</a><a class="btn sm" style="text-decoration:none;color:inherit" href="mailto:andriux29@gmail.com?subject=%C5%BDvyrkelis%20%E2%80%93%20pasi%C5%ABlymas&amp;body=K%C4%85%20pasteb%C4%97jai%20arba%20k%C4%85%20si%C5%ABlai%20patobulinti%3A%0A%0A%0AKur%20%28vieta%2C%20mar%C5%A1rutas%29%2C%20jei%20aktualu%3A%0A">💬 Pasiūlyti patobulinimą</a></div>`;
  const dr=LS.get('recDraft',null);
  if(dr&&dr.pts&&dr.pts.length>1&&!REC.on)h+=`<div class="mine"><div><b class="warn">Neišsaugotas įrašas</b><small>${km(dr.dist)} · ${new Date(dr.t0).toLocaleString('lt-LT')}</small></div><button class="btn sm" data-act="draftSave">Išsaugoti</button><button class="ic" data-act="draftDel" aria-label="Ištrinti">✕</button></div>`;
  const trs=LS.get('tracks',[]);
@@ -1538,7 +1538,7 @@ function act(a,el){
   case 'load':{const r=LS.get('saved',[])[+el.dataset.i];if(!r)break;pushHist();S.wps=r.w;S.rw={};S.nogos=r.n||[];S.sel=r.l+'-0';drawPts();fillInputs();computeAll();tab('alt');break}
   case 'del':{const list=LS.get('saved',[]);list.splice(+el.dataset.i,1);LS.set('saved',list);renderMy();break}
   case 'imp':$('#fImp').click();break;
-  case 'install':if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;renderMy()})}break;
+  case 'install':if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;renderMy()})}else toast(/iPhone|iPad/.test(navigator.userAgent)?'Safari: spausk „Bendrinti“ ⬆ → „Įtraukti į pradžios ekraną“':'Chrome meniu ⋮ → „Įdiegti programą“ arba „Pridėti prie pagrindinio ekrano“. Jei tokio punkto nėra – programėlė jau įdiegta.',9000);break;
   case 'openSet':openSet();break;
   case 'closeSet':$('#modal').hidden=true;break;
   case 'saveSet':{const old=settings.gkey;settings.gkey=$('#sKey').value.trim();settings.fuel=Math.max(10,+$('#sFuel').value||250);settings.nogoR=Math.max(30,+$('#sNogo').value||200);settings.rain=$('#sRain').checked;settings.cams=$('#sCam').checked;settings.turnZoom=$('#sTZ').checked;settings.lineStyle=$('#sLine').value;settings.navStart=$('#sNav').value==='north'?'north':'head';if(settings.cams)loadCams(true).then(()=>{drawEnv();renderDet()});LS.set('settings',settings);$('#modal').hidden=true;
@@ -1577,6 +1577,7 @@ addEventListener('resize',measure);
 
 /* ---------- įdiegimas (PWA) ---------- */
 let instEv=null;
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!$('#p-my').hidden)renderMy();if(!LS.get('instHint',false)){LS.set('instHint',true);toast('Programėlę galima įdiegti: skiltis „Mano“ → „Įdiegti programėlę telefone“',7000)}});
 addEventListener('appinstalled',()=>{instEv=null;toast('Žvyrkelis įdiegtas – rasi jį tarp programėlių')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
