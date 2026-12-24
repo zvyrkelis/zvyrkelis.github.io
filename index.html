@@ -333,7 +333,8 @@ const savePst=()=>LS.set('pst',{rm:[...pst.rm],off:[...pst.off],rmv:[...pst.rmv]
 /* atsarginis (supaprastintas) profilis, jei serveris nepriima pilno */
 const SAFE={paved:['asphalt','concrete','paved','paving_stones','sett','cobblestone'],soft:['ground','dirt','earth','grass'],hard:['sand','mud'],mvno:['no','private'],block:['bollard','block'],gate:['gate','lift_gate'],smb:[],smvb:[],smh:[],ford:[],path:[],road:['unclassified','residential','service','living_street']};
 /* atsarginis režimas prisimenamas savaitę, kad kiekvieną kartą nereikėtų bandyti iš naujo */
-let safeMode=(()=>{const s=LS.get('safeMode2',null);return !!(s&&Date.now()-s<7*864e5)})();
+/* pilnas profilis brouter.de serveryje šiuo metu lūžta (HTTP 500), todėl iš karto naudojam supaprastintą – taip greičiau */
+let safeMode=true;
 /* brouter.de nutraukia lygiagrečias užklausas (watchdog) – maršrutus skaičiuojam po vieną, o tuščias 500 (serveris užimtas) kartojam */
 let brAct=0;const brQ=[];
 function brSlot(){return new Promise(r=>{if(brAct<1){brAct++;r()}else brQ.push(r)})}
