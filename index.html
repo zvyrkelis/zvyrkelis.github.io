@@ -333,7 +333,7 @@ const savePst=()=>LS.set('pst',{rm:[...pst.rm],off:[...pst.off],rmv:[...pst.rmv]
 /* atsarginis (supaprastintas) profilis, jei serveris nepriima pilno */
 const SAFE={paved:['asphalt','concrete','paved','paving_stones','sett','cobblestone'],soft:['ground','dirt','earth','grass'],hard:['sand','mud'],mvno:['no','private'],block:['bollard','block'],gate:['gate','lift_gate'],smb:[],smvb:[],smh:[],ford:[],path:[],road:['unclassified','residential','service','living_street']};
 /* atsarginis režimas prisimenamas savaitę, kad kiekvieną kartą nereikėtų bandyti iš naujo */
-let safeMode=(()=>{const s=LS.get('safeMode2',null);return !!(s&&Date.now()-s<864e5)})();
+let safeMode=(()=>{const s=LS.get('safeMode2',null);return !!(s&&Date.now()-s<7*864e5)})();
 /* brouter.de nutraukia lygiagrečias užklausas (watchdog) – maršrutus skaičiuojam po vieną, o tuščias 500 (serveris užimtas) kartojam */
 let brAct=0;const brQ=[];
 function brSlot(){return new Promise(r=>{if(brAct<1){brAct++;r()}else brQ.push(r)})}
@@ -343,7 +343,7 @@ async function brFetch(url,opts,ms,lim=true){
  for(let k=0;;k++){
   if(lim)await brSlot();let r,t;
   try{r=await fetchT(url,opts,ms);t=await r.text()}finally{if(lim)brFree()}
-  if(((r.status>=500&&!t.trim())||/watchdog|killed/i.test(t))&&k<4){await sleep(600*(k+1)+Math.random()*400);continue}
+  if((/watchdog|killed/i.test(t)&&k<4)||(r.status>=500&&!t.trim()&&k<1)){await sleep(600*(k+1)+Math.random()*400);continue}
   return {ok:r.ok,status:r.status,text:t};
  }
 }
@@ -431,7 +431,7 @@ async function brRoute(L,wps,nogos,alt){
  for(let k=0;k<6;k++){
   try{return await go(await getPid(L,!!last&&last.reup))}
   catch(e){
-   if(last&&last.reup2)e.reup2=true;
+   if(last&&last.sm)e.sm=true;
    last=e;
    const msg=e.message||'';
    if(/per ilgai|Nepavyko pasiekti|watchdog|timeout|killed/i.test(msg))throw new Error(/watchdog|killed|timeout/i.test(msg)?'Maršrutų serveris užtruko per ilgai – pabandyk dar kartą arba pridėk tarpinį tašką.':msg);
@@ -439,8 +439,7 @@ async function brRoute(L,wps,nogos,alt){
    if(/datafile|rd5/i.test(msg))throw new Error('Šiai vietovei serveryje nėra žemėlapio duomenų.');
    if(tune(msg)){e.reup=true;continue}
    if(/profile|custom|not found/i.test(msg)&&k<2){e.reup=true;continue}
-   if(e.empty&&!e.reup2){e.reup=true;e.reup2=true;continue}
-   if(!safeMode&&!e.empty&&e.status>=500){safeMode=true;LS.set('safeMode2',Date.now());for(const id in PID)delete PID[id];savePid();continue}
+   if((e.empty||e.status>=500)&&!e.sm){e.sm=true;if(!safeMode){safeMode=true;LS.set('safeMode2',Date.now());for(const id in PID)delete PID[id];savePid()}continue}
    break;
   }
  }
