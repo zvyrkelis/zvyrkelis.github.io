@@ -333,17 +333,17 @@ const savePst=()=>LS.set('pst',{rm:[...pst.rm],off:[...pst.off],rmv:[...pst.rmv]
 /* atsarginis (supaprastintas) profilis, jei serveris nepriima pilno */
 const SAFE={paved:['asphalt','concrete','paved','paving_stones','sett','cobblestone'],soft:['ground','dirt','earth','grass'],hard:['sand','mud'],mvno:['no','private'],block:['bollard','block'],gate:['gate','lift_gate'],smb:[],smvb:[],smh:[],ford:[],path:[],road:['unclassified','residential','service','living_street']};
 /* atsarginis režimas prisimenamas savaitę, kad kiekvieną kartą nereikėtų bandyti iš naujo */
-let safeMode=(()=>{const s=LS.get('safeMode',null);return !!(s&&Date.now()-s<864e5)})();
-/* brouter.de riboja vienu metu vykdomas užklausas – leidžiam ne daugiau 2, o tuščias 500 (serveris užimtas) kartojam */
+let safeMode=(()=>{const s=LS.get('safeMode2',null);return !!(s&&Date.now()-s<864e5)})();
+/* brouter.de nutraukia lygiagrečias užklausas (watchdog) – maršrutus skaičiuojam po vieną, o tuščias 500 (serveris užimtas) kartojam */
 let brAct=0;const brQ=[];
-function brSlot(){return new Promise(r=>{if(brAct<2){brAct++;r()}else brQ.push(r)})}
+function brSlot(){return new Promise(r=>{if(brAct<1){brAct++;r()}else brQ.push(r)})}
 function brFree(){const n=brQ.shift();if(n)n();else brAct--}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function brFetch(url,opts,ms){
+async function brFetch(url,opts,ms,lim=true){
  for(let k=0;;k++){
-  await brSlot();let r,t;
-  try{r=await fetchT(url,opts,ms);t=await r.text()}finally{brFree()}
-  if(r.status>=500&&!t.trim()&&k<3){await sleep(700*(k+1)+Math.random()*500);continue}
+  if(lim)await brSlot();let r,t;
+  try{r=await fetchT(url,opts,ms);t=await r.text()}finally{if(lim)brFree()}
+  if(((r.status>=500&&!t.trim())||/watchdog|killed/i.test(t))&&k<4){await sleep(600*(k+1)+Math.random()*400);continue}
   return {ok:r.ok,status:r.status,text:t};
  }
 }
@@ -405,7 +405,7 @@ const PID=LS.get('pid',{});const savePid=()=>LS.set('pid',PID);
 async function uploadProfile(L){
  for(let k=0;k<14;k++){
   let j;
-  try{const r=await brFetch(BR+'/profile',{method:'POST',body:profileText(L)},20000);const t=r.text;try{j=JSON.parse(t)}catch(e){j={error:t||('HTTP '+r.status)}}}
+  try{const r=await brFetch(BR+'/profile',{method:'POST',body:profileText(L)},20000,false);const t=r.text;try{j=JSON.parse(t)}catch(e){j={error:t||('HTTP '+r.status)}}}
   catch(e){throw new Error('Nepavyko pasiekti maršrutų serverio (brouter.de). Patikrink internetą.')}
   if(j.profileid)return j.profileid;
   if(!tune(String(j.error||'')))throw new Error('Profilio klaida: '+String(j.error||'').slice(0,160));
@@ -440,7 +440,7 @@ async function brRoute(L,wps,nogos,alt){
    if(tune(msg)){e.reup=true;continue}
    if(/profile|custom|not found/i.test(msg)&&k<2){e.reup=true;continue}
    if(e.empty&&!e.reup2){e.reup=true;e.reup2=true;continue}
-   if(!safeMode&&!e.empty&&e.status>=500){safeMode=true;LS.set('safeMode',Date.now());for(const id in PID)delete PID[id];savePid();continue}
+   if(!safeMode&&!e.empty&&e.status>=500){safeMode=true;LS.set('safeMode2',Date.now());for(const id in PID)delete PID[id];savePid();continue}
    break;
   }
  }
