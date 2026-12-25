@@ -402,7 +402,7 @@ const I18N_R=[
 [/^Sudėtingi ir neaiškūs ruožai \((\d+)\)$/,'Difficult and unclear sections ($1)'],[/^Greičio kameros \((\d+)\)$/,'Speed cameras ($1)'],
 [/^Tavo pažymėti pavojai maršrute \((\d+)\)$/,'Your marked hazards on the route ($1)'],[/^Įrašyti važiavimai \((\d+)\)$/,'Recorded rides ($1)'],
 [/^Vidutinio greičio ruožas \((.+)\)$/,'Average-speed zone ($1)'],
-[/^Kamerų duomenys: OpenStreetMap, atnaujinta (.+?)\.$/,'Camera data: OpenStreetMap, updated $1.'],
+[/^Kamerų duomenys: OpenStreetMap, atnaujinta (.+?)\.( Ne visos kameros gali būti pažymėtos – visada laikykis kelio ženklų\.)?$/,(m,a,b)=>'Camera data: OpenStreetMap, updated '+a+'.'+(b?' Not all cameras may be mapped – always follow road signs.':'')],
 [/^Maršrutas \((.+)\) ilgesnis už tavo kuro rezervą \((.+)\) – planuok pasipildymą\.$/,'The route ($1) is longer than your fuel range ($2) – plan a refuel.'],
 [/^Kritulių per 3 d\. ir šiandien: (.+?) mm(.*)$/s,(m,a,b)=>'Rain in the last 3 days and today: '+a+' mm'+b.replace(' – gruntas ir miško keliukai gali būti klampūs',' – dirt and forest tracks may be muddy').replace(' – gali būti drėgnų ruožų',' – some sections may be wet').replace(/Saulėlydis/,'Sunset')],
 [/^Iki maršruto pradžios (.+)$/,'To route start $1'],[/^Nukrypai (\d+) m( – tuoj perskaičiuosiu)?$/,(m,a,b)=>'Off route '+a+' m'+(b?' – recalculating soon':'')],
@@ -424,7 +424,7 @@ function tr1(t){if(Object.prototype.hasOwnProperty.call(I18N_D,t))return I18N_D[
 function trx(core){let r=tr1(core);if(r==null){const ps=core.split(/( · | – |, |: )/);let ch=false;const o=ps.map((p,i)=>{if(i%2)return p;const x=tr1(p);if(x!=null){ch=true;return x}return p}).join('');r=ch?o:core}return I18N_S.reduce((a,[re,b])=>a.replace(re,b),r)}
 function tr(s){if(LANG!=='en'||!s||!/[A-Za-zĄČĘĖĮŠŲŪŽąčęėįšųūž]/.test(s))return s;const m=String(s).match(/^(\s*)([\s\S]*?)(\s*)$/);return m[1]+trx(m[2])+m[3]}
 const I18N_A=['placeholder','title','aria-label'];const I18N_O=new WeakMap();
-const i18nSkip=e=>/^(SCRIPT|STYLE|CANVAS|INPUT|TEXTAREA|IMG|svg|path)$/i.test(e.tagName)||(e.classList&&(e.classList.contains('leaflet-tile-pane')||e.classList.contains('leaflet-tile-container')));
+const i18nSkip=e=>/^(SCRIPT|STYLE|CANVAS|IMG|svg|path)$/i.test(e.tagName)||(e.classList&&(e.classList.contains('leaflet-tile-pane')||e.classList.contains('leaflet-tile-container')||e.classList.contains('brand')));
 function trText(n){const v=n.nodeValue;if(!v||v.length<2)return;const o=I18N_O.get(n);if(o&&o.en===v)return;const t=tr(v);if(t!==v){I18N_O.set(n,{lt:v,en:t});n.nodeValue=t}}
 function trAttrs(e){if(!e.getAttribute)return;for(const a of I18N_A){const v=e.getAttribute(a);if(!v)continue;const t=tr(v);if(t!==v){e.setAttribute('data-lt-'+a,v);e.setAttribute(a,t)}}}
 function trTree(root){if(LANG!=='en'||!root)return;if(root.nodeType===3){trText(root);return}if(root.nodeType!==1||i18nSkip(root))return;trAttrs(root);const w=document.createTreeWalker(root,5,{acceptNode:n=>n.nodeType===1&&i18nSkip(n)?2:1});let n;while((n=w.nextNode()))n.nodeType===3?trText(n):trAttrs(n)}
