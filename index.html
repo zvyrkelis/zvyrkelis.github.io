@@ -191,6 +191,7 @@ body.nav #hzbtn{display:flex}
     <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#e8590c" stroke-width="2.2" stroke-linecap="round"><path d="M4 20c3-4 1-8 5-10s6 2 11-6"/><circle cx="4" cy="20" r="1.6" fill="#e8590c"/><circle cx="20" cy="4" r="1.6" fill="#e8590c"/></svg>Žvyrkelis</div>
     <button class="ic" id="bUndo" title="Atšaukti paskutinį pakeitimą" aria-label="Atšaukti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button class="ic" id="bClear" title="Išvalyti maršrutą" aria-label="Išvalyti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+    <button class="ic" id="bLang" title="Kalba / Language" aria-label="Kalba / Language" style="font:800 14px Barlow,system-ui,sans-serif;letter-spacing:.5px">EN</button>
     <button class="ic" id="bSet" title="Nustatymai" aria-label="Nustatymai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div class="fields">
@@ -283,9 +284,158 @@ body.nav #hzbtn{display:flex}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('zv_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('zv_'+k,JSON.stringify(v))}catch(e){}}};
-const nf=(n,d=1)=>Number(n).toLocaleString('lt-LT',{maximumFractionDigits:d,minimumFractionDigits:d});
+const nf=(n,d=1)=>Number(n).toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d});
 const km=m=>nf(m/1000,m<10000?1:0)+' km';
 const hm=h=>{const t=Math.round(h*60);return t<60?t+' min':Math.floor(t/60)+' val '+String(t%60).padStart(2,'0')+' min'};
+/* ---------- kalba: LT / EN (vertimas daromas ekrane, programos logika nesikeičia) ---------- */
+let LANG=(()=>{try{const v=localStorage.getItem('zv_lang');if(v==='lt'||v==='en')return v}catch(e){}const ls=navigator.languages||[navigator.language||'lt'];return ls.some(l=>/^lt/i.test(l))?'lt':'en'})();
+const LOC=()=>LANG==='en'?'en-GB':'lt-LT';
+const I18N_D={
+'Žvyrkelis – moto maršrutai':'Žvyrkelis – moto routes',
+'Pavojus':'Hazard','Kas čia?':'What is here?','Nuvirtęs medis':'Fallen tree','Gili bala / purvas':'Deep puddle / mud','Uždaryta / vartai':'Closed / gate','Duobės':'Potholes','Gilus smėlis':'Deep sand','Kitas pavojus':'Other hazard',
+'Atšaukti':'Cancel','Įrašyti':'Record','Išsaugoti įrašytą maršrutą?':'Save the recorded route?','Pavadinimas':'Name','Išsaugoti GPX':'Save GPX','Dalintis':'Share','Neišsaugoti':'Don’t save',
+'Perskaičiuoti nuo čia':'Recalculate from here','Šiaurė':'North','Centruoti':'Center','Baigti':'Finish','Kryptis':'Heading',
+'Įvesk pradžią ir tikslą arba ilgai paspausk žemėlapį.':'Enter a start and destination, or long-press the map.',
+'Variantai':'Options','Detalės':'Details','Mano':'Mine','Važiuoti':'Ride','Nustatymai':'Settings',
+'☕ Paremti autorių (Revolut)':'☕ Support the author (Revolut)','☕ Paremti autorių':'☕ Support the author','💬 Pasiūlyti patobulinimą':'💬 Suggest an improvement',
+'Google Maps API raktas':'Google Maps API key',
+'Google žemėlapiams (kelių, palydovo, hibridiniam, reljefo) reikia nemokamo rakto su įjungta':'Google maps (road, satellite, hybrid, terrain) need a free key with',
+'Google Cloud konsolė':'Google Cloud console',
+'. Raktas saugomas tik šiame įrenginyje. Be rakto veikia OSM, topo ir Esri palydovo žemėlapiai.':' enabled. The key is stored only on this device. Without a key, OSM, topo and Esri satellite maps work.',
+'Kuro rezervas, km':'Fuel range, km','Vengiamos zonos spindulys, m':'Avoid-zone radius, m','Įvertinti pastarųjų dienų lietų (klampūs ruožai)':'Consider recent rain (muddy sections)',
+'Navigacijos pradžioje':'When navigation starts','Važiavimo kryptis į viršų':'Heading up','Šiaurė į viršų':'North up','Maršruto linijos spalva':'Route line colour',
+'Važiuojant – ryški mėlyna, planuojant – pagal dangą':'Riding – bright blue, planning – by surface','Visada ryški mėlyna':'Always bright blue','Visada pagal dangą':'Always by surface',
+'Priartinti žemėlapį prieš posūkius':'Zoom in before turns','Rodyti greičio kameras ir vidutinio greičio ruožus':'Show speed cameras and average-speed zones','Išsaugoti':'Save',
+'Žemėlapis':'Map','Atšaukti paskutinį pakeitimą':'Undo last change','Išvalyti maršrutą':'Clear route','Išvalyti':'Clear',
+'Iš kur? (pvz. Priekulė)':'From? (e.g. Priekulė)','Į kur? (pvz. Šilutė)':'To? (e.g. Šilutė)','Mano vieta kaip pradžia':'My location as start','Mano vieta':'My location',
+'Sukeisti pradžią ir tikslą':'Swap start and destination','Sukeisti':'Swap','Pažymėti pavojų':'Mark a hazard','Pavojaus tipas':'Hazard type','Įrašyti maršrutą':'Record route','Išsaugoti įrašą':'Save recording',
+'Tolinti':'Zoom out','Artinti':'Zoom in','Išskleisti / suskleisti skydelį':'Expand / collapse panel','Uždaryti':'Close','Ištrinti':'Delete',
+'Lengvas':'Easy','Vidutinis':'Medium','Sunkus':'Hard','Labai sunkus':'Very hard','lengvas':'easy','vidutinis':'medium','sunkus':'hard','labai sunkus':'very hard',
+'Geri žvyrkeliai, mažai rizikos':'Good gravel roads, low risk','Žvyrkeliai ir miško keliukai':'Gravel and forest tracks','Daugiausia miško, mažiausiai asfalto':'Mostly forest, least asphalt',
+'Nepavyko pasiekti maršrutų serverio (brouter.de). Patikrink internetą.':'Could not reach the routing server (brouter.de). Check your internet connection.',
+'Nepavyko paruošti maršruto profilio':'Could not prepare the routing profile',
+'Maršrutų serveris per ilgai neatsako – bandyk dar kartą arba trumpesnį maršrutą.':'The routing server is not responding – try again or a shorter route.',
+'Nepavyko pasiekti maršrutų serverio. Patikrink internetą.':'Could not reach the routing server. Check your internet connection.',
+'Maršrutų serveris užtruko per ilgai – pabandyk dar kartą arba pridėk tarpinį tašką.':'The routing server took too long – try again or add a waypoint.',
+'Netoli pažymėto taško nerasta kelio, kuriuo leidžiama važiuoti motociklu. Perkelk tašką arčiau kelio.':'No road open to motorcycles was found near the marked point. Move the point closer to a road.',
+'Šiai vietovei serveryje nėra žemėlapio duomenų.':'The server has no map data for this area.','nežinoma klaida':'unknown error','Tuščias atsakymas':'Empty response',
+'Smėlis':'Sand','Purvas':'Mud','Molis':'Clay','Akmenuota':'Rocky','Brasta':'Ford','Nendrynas':'Reed bed','Sunki danga':'Difficult surface',
+'Asfaltas / kieta danga':'Asphalt / paved','Kelias, danga nepažymėta':'Road, surface not tagged','Žvyrkelis':'Gravel','Gruntas / miško keliukas':'Dirt / forest track','Nežinoma danga (miške)':'Unknown surface (forest)',
+'Smėlis / purvas / akmenys':'Sand / mud / rocks','Nežinoma danga':'Unknown surface','Prastas miško kelias (4 kl.)':'Poor forest track (grade 4)','Labai prastas kelias (5 kl.)':'Very poor track (grade 5)',
+'Prasta kelio būklė':'Poor road condition','Labai prasta būklė':'Very poor condition','Vos pravažiuojama':'Barely passable','Takas – patikrink, ar leidžiama važiuoti':'Path – check whether riding is allowed',
+'Po lietaus gali būti klampu':'May be muddy after rain','Vartai / užtvaras – gali būti uždaryta':'Gate / barrier – may be closed',
+'Pelkės (OSM)':'Wetlands (OSM)','Degalinės':'Fuel stations','Sudėtingi ruožai':'Difficult sections','Greičio kameros':'Speed cameras','Mano pavojai':'My hazards',
+'Topo (reljefas, takai)':'Topo (terrain, trails)','Esri palydovas':'Esri satellite','Google keliai':'Google roads','Google palydovas':'Google satellite','Google hibridinis':'Google hybrid','Google reljefas':'Google terrain',
+'Žemėlapio duomenys ©Google':'Map data ©Google','Google sesija nepavyko':'Google session failed',
+'Nėra ką atšaukti':'Nothing to undo','Pirma pažymėk pradžią ir tikslą':'First mark the start and destination','Pradžia':'Start','Tikslas':'Destination','Per čia':'Via here','Pavojus čia':'Hazard here','Palydovas':'Satellite',
+'Tempk žymeklį, kad perkeltum.':'Drag the marker to move it.','Vengiama zona':'Avoid zone','Pašalinti zoną':'Remove zone','Pašalinti žymą':'Remove mark','Pašalinti':'Remove',
+'Skaičiuojami 3 maršruto variantai…':'Calculating 3 route options…','Nepavyko apskaičiuoti':'Could not calculate','Ieškoma papildomų variantų…':'Looking for more options…','Kitų skirtingų variantų nerasta':'No other distinct options found',
+'Baigiama…':'Finishing…',
+'Pelkė (aukštapelkė)':'Bog (raised bog)','Pelkėtas miškas':'Swampy forest','Pelkė':'Wetland','Šlapia pieva':'Wet meadow','Žemapelkė':'Fen','Druskinga pelkė':'Salt marsh','Pelkėta vietovė':'Swampy area',
+'Maršrutas per ilgas kamerų paieškai':'Route too long for the camera search','Nepavyko atnaujinti kamerų duomenų':'Could not update camera data','Overpass nepasiekiamas':'Overpass unavailable',
+'Vidutinio greičio ruožo pradžia':'Average-speed zone start','Vidutinio greičio ruožo pabaiga':'Average-speed zone end','Vid. greičio ruožo pradžia':'Avg. speed zone start','Vid. greičio ruožo pabaiga':'Avg. speed zone end',
+'Greičio kamera':'Speed camera','Kamera':'Camera','Degalinė':'Fuel station','Mano pažymėtas pavojus':'My marked hazard','Vid. greičio ruožas':'Avg. speed zone',
+'Pabandyk perkelti tašką arčiau kelio arba pašalinti vengiamas zonas.':'Try moving the point closer to a road or removing avoid zones.',
+'Programa siūlo 3 variantus:':'The app suggests 3 options:','lengvą':'easy','(geri žvyrkeliai),':'(good gravel roads),','vidutinį':'medium','(žvyras ir miško keliukai) ir':'(gravel and forest tracks) and','sunkų':'hard',
+'(daugiausia miško). Kelių dangą ima iš OpenStreetMap.':'(mostly forest). Road surfaces come from OpenStreetMap.',
+'Pavyzdys: Priekulė → Šilutė':'Example: Priekulė → Šilutė','Važiuoti be maršruto':'Ride without a route','Važiuoti be maršruto (kamerų įspėjimai)':'Ride without a route (camera alerts)',
+'Turėdamas maršrutą, gali jį pirštu nutempti į šoną – jis persiskaičiuos per tą vietą. Ilgai paspausk žemėlapį (arba dešinys pelės mygtukas) – galėsi pažymėti pradžią, tikslą, tarpinius taškus ar vengiamas vietas.':'Once you have a route, drag it sideways with your finger – it will be recalculated through that spot. Long-press the map (or right-click) to mark the start, destination, waypoints or places to avoid.',
+'Sudėtingų ruožų nėra':'No difficult sections','Ilgesnis už kuro rezervą':'Longer than your fuel range','Rodyti visą':'Show all',
+'Norėdamas pakoreguoti, uždėk pirštą ant maršruto linijos ir nutempk į šoną. Tarpinį tašką pašalinsi jį bakstelėjęs.':'To adjust, put your finger on the route line and drag it sideways. Tap a waypoint to remove it.',
+'Naudojamas supaprastintas maršruto profilis: kelio būklė ir brastos parenkant kelią nevertinamos, bet žemėlapyje vis tiek pažymimos.':'A simplified routing profile is used: road condition and fords are not considered when choosing the road, but they are still marked on the map.',
+'Išvažiavus dabar, į tikslą atvyksi po saulėlydžio.':'If you leave now, you will arrive after sunset.',
+'Maršrutas labai ilgas – pelkių ir degalinių paieška išjungta.':'The route is very long – wetland and fuel station search is off.',
+'Nepavyko gauti pelkių ir degalinių duomenų (Overpass). Bandyk vėliau.':'Could not get wetland and fuel station data (Overpass). Try later.',
+'Pirma apskaičiuok maršrutą.':'Calculate a route first.','atstumas':'distance','apytikslis laikas':'approx. time','įkalnės':'climbing','be asfalto':'unpaved','sudėtingų ruožų':'difficult sections',
+'Kelio danga':'Road surface','Sudėtingas ruožas':'Difficult section','Aukščio profilis':'Elevation profile',
+'Vesk pirštu per grafiką – vieta rodoma žemėlapyje. Raudona juosta apačioje – sudėtingi ruožai.':'Slide your finger along the chart – the spot is shown on the map. The red strip at the bottom marks difficult sections.',
+'Žemėlapio duomenyse probleminių vietų nerasta. Vis tiek gali pasitaikyti nuvirtusių medžių ar balų.':'No problem spots found in the map data. There may still be fallen trees or puddles.',
+'Maršrute greičio kamerų nerasta.':'No speed cameras on the route.',
+'Ne visos kameros gali būti pažymėtos – visada laikykis kelio ženklų.':'Not all cameras may be mapped – always follow road signs.',
+'Degalinės pakeliui (iki 1,5 km)':'Fuel stations on the way (within 1.5 km)','Kiti veiksmai':'Other actions','Kopijuoti nuorodą':'Copy link','Atvirkščia kryptimi':'Reverse direction',
+'Danga ir sunkumas vertinami pagal OpenStreetMap žymas – jos ne visada tikslios. Sunkumas: 1 – asfaltas, 5 – smėlis, purvas, brastos. Laikas skaičiuojamas pagal dangą, be sustojimų.':'Surface and difficulty are based on OpenStreetMap tags, which are not always accurate. Difficulty: 1 – asphalt, 5 – sand, mud, fords. Time is estimated from the surface, without stops.',
+'Aukščio duomenų nėra':'No elevation data',
+'Įdiegti programėlę telefone':'Install the app on your phone','Įkelti GPX':'Import GPX','Neišsaugotas įrašas':'Unsaved recording',
+'Įrašų dar nėra. Važiuojant spausk mygtuką „Įrašyti“ apačioje dešinėje.':'No recordings yet. While riding, tap “Record” at the bottom right.',
+'Rodyti':'Show','Kaip maršrutą':'As route','Paskutinis navigacijos maršrutas':'Last navigation route','veikia ir be interneto':'works offline','Atidaryti':'Open','Išsaugoti maršrutai':'Saved routes',
+'Išsaugotų maršrutų dar nėra. Apskaičiavęs maršrutą, „Detalėse“ spausk „Išsaugoti“.':'No saved routes yet. After calculating a route, tap “Save” in “Details”.',
+'Įkėlus GPX (pvz., draugo maršrutą), jis bus perskaičiuotas per to pėdsako taškus ir įvertintas pagal dangą.':'An imported GPX (e.g. a friend’s route) is recalculated through its track points and rated by surface.',
+'GPX atsisiųstas, nuoroda nukopijuota':'GPX downloaded, link copied','GPX faile nerasta taškų':'No points found in the GPX file',
+'GPX įkeltas – perskaičiuojama per jo taškus (mėlyna punktyrinė linija – originalas)':'GPX imported – recalculating through its points (blue dashed line – original)',
+'Šis įrenginys nepalaiko GPS vietos':'This device does not support GPS location','neleista naudoti vietos (reikia https ir leidimo)':'location not allowed (needs https and permission)',
+'Laukiama GPS…':'Waiting for GPS…','Laukiama GPS vietos…':'Waiting for GPS location…','Dabar':'Now','Dešinėn':'Right','Kairėn':'Left','dešinėn':'right','kairėn':'left',
+'Įrašymas pradėtas':'Recording started','Įrašas per trumpas – neišsaugotas':'Recording too short – not saved','Įrašas':'Recording',
+'Telefone trūksta vietos įrašui – atsisiųstas tik GPX failas':'Not enough storage for the recording – only the GPX file was downloaded',
+'Įrašas ištrintas':'Recording deleted','Dalintis nepavyko – failas atsisiųstas':'Sharing failed – file downloaded',
+'Įrašas išsaugotas: GPX failas – telefono „Atsisiuntimų“ aplanke, kopija – skiltyje „Mano“':'Recording saved: GPX file in the phone’s “Downloads” folder, a copy in “Mine”',
+'Perskaičiuojamas maršrutas…':'Recalculating route…','Nerasta, kur grįžti į maršrutą':'Could not find where to rejoin the route','Nepavyko perskaičiuoti maršruto':'Could not recalculate the route',
+'Sudėtingų ruožų priekyje nėra':'No difficult sections ahead','Važiavimas be maršruto':'Riding without a route','Rodomi greičio kamerų įspėjimai':'Speed camera alerts are shown',
+'Kamerų įspėjimai išjungti nustatymuose':'Camera alerts are off in settings','Koordinatės':'Coordinates','Neseniai ieškota':'Recent searches','Išvalyti istoriją':'Clear history',
+'Paieškos istorija išvalyta':'Search history cleared','Ruožas pažymėtas kaip vengiamas – perskaičiuojama':'Section marked to avoid – recalculating','GPX failas atsisiųstas':'GPX file downloaded',
+'Paskutinis maršrutas atidarytas – spausk „Važiuoti“':'Last route opened – tap “Ride”','Išsaugota skiltyje „Mano“':'Saved in “Mine”',
+'Safari: spausk „Bendrinti“ ⬆ → „Įtraukti į pradžios ekraną“':'Safari: tap “Share” ⬆ → “Add to Home Screen”',
+'Chrome meniu ⋮ → „Įdiegti programą“ arba „Pridėti prie pagrindinio ekrano“. Jei tokio punkto nėra – programėlė jau įdiegta.':'Chrome menu ⋮ → “Install app” or “Add to Home screen”. If there is no such item, the app is already installed.',
+'Google žemėlapiai įjungti – pasirink sluoksnį viršuje dešinėje':'Google maps enabled – pick a layer at the top right',
+'Neleista naudoti vietos. Atidaryk programą per https ir leisk naudoti vietą.':'Location not allowed. Open the app over https and allow location.',
+'Programėlę galima įdiegti: skiltis „Mano“ → „Įdiegti programėlę telefone“':'The app can be installed: “Mine” → “Install the app on your phone”',
+'Žvyrkelis įdiegtas – rasi jį tarp programėlių':'Žvyrkelis installed – you will find it among your apps',
+'Atidaryta kaip failas: kai kurie žemėlapiai ir GPS gali neveikti. Geriausia – patalpinti per https (žr. instrukciją).':'Opened as a file: some maps and GPS may not work. Best to host it over https.',
+'Nuoroda nukopijuota':'Link copied','Nepavyko nukopijuoti':'Could not copy','GPS nepalaikomas':'GPS not supported','Nepavyko nustatyti vietos':'Could not determine location',
+'Tavo pažymėti pavojai maršrute':'Your marked hazards on the route','Įrašyti važiavimai':'Recorded rides'
+};
+const I18N_R=[
+[/^Tarpinis taškas (\d+)$/,'Waypoint $1'],[/^Spindulys (\d+) m$/,'Radius $1 m'],[/^Vengti \((\d+) m\)$/,'Avoid ($1 m)'],
+[/^Pažymėta (.+)$/,'Marked $1'],[/^pažymėta (.+)$/,'marked $1'],
+[/^Perskaičiuojamas tik (.+) maršrutas…$/,(m,a)=>'Recalculating only the '+(I18N_D[a]||a)+' route…'],
+[/^Apskaičiuota (\d+) iš 3 variantų… \(gali jau žiūrėti\)$/,'$1 of 3 options ready… (you can already look)'],[/^Apskaičiuota (\d+) iš 3 variantų…$/,'$1 of 3 options ready…'],
+[/^Rasta papildomų variantų: (\d+)$/,'More options found: $1'],
+[/^(Pavojus pažymėtas|Nepavyko perskaičiuoti|Maršruto apskaičiuoti nepavyko|Google žemėlapiai neįsijungė|Nepavyko rasti vietovės|Nepavyko perskaityti GPX|GPS klaida|Profilio klaida|Tikslas|Pradžia|serveris grąžino klaidą HTTP): ?(.*)$/,
+ (m,a,b)=>({'Pavojus pažymėtas':'Hazard marked','Nepavyko perskaičiuoti':'Could not recalculate','Maršruto apskaičiuoti nepavyko':'Route calculation failed','Google žemėlapiai neįsijungė':'Google maps did not start','Nepavyko rasti vietovės':'Place not found','Nepavyko perskaityti GPX':'Could not read GPX','GPS klaida':'GPS error','Profilio klaida':'Profile error','Tikslas':'Destination','Pradžia':'Start','serveris grąžino klaidą HTTP':'server returned error HTTP'}[a])+(a==='serveris grąžino klaidą HTTP'?' ':': ')+trx(b)],
+[/^sunkumas (.+)$/,'difficulty $1'],[/^Sunkumas (.+?) – (.+)$/,(m,a,b)=>'Difficulty '+a+' – '+(I18N_D[b]||b)],[/^Be asfalto (.+)$/,'Unpaved $1'],
+[/^Sudėtingų ruožų: (\d+)$/,'Difficult sections: $1'],[/^Daugiau variantų \((.*)\)$/,(m,a)=>'More options ('+(I18N_D[a]||a)+')'],
+[/^(.*) \(sutampa: (.*)\)$/,(m,a,b)=>trx(a)+' (same as: '+b.split(', ').map(x=>I18N_D[x]||x).join(', ')+')'],
+[/^Sudėtingas ruožas (\d+)$/,'Difficult section $1'],[/^Sudėtinga (\d+)$/,'Difficult $1'],
+[/^Ilgis ([\d .,]+) m · prasideda po (.+)$/,'Length $1 m · starts after $2'],[/^Ilgis ([\d .,]+) m\. Bakstelk – parodys žemėlapyje\.$/,'Length $1 m. Tap to show it on the map.'],[/^Ilgis ([\d .,]+) m\.?$/,'Length $1 m'],
+[/^Patikrink palydove arba nuvažiuok aplink:$/,'Check on satellite or ride around:'],[/^Apvažiuoti šį ruožą$/,'Avoid this section'],
+[/^(.+) nuo pradžios(.*)$/,(m,a,b)=>a+' from start'+b.replace(/(\d+) m nuo maršruto/,'$1 m from the route').replace(/(\d+) m į šoną/,'$1 m off route').replace(/ m virš jūros/,' m above sea level').replace(/pažymėta /,'marked ')],
+[/^Leistinas greitis (.+)$/,'Speed limit $1'],[/^ruožo ilgis (.+)$/,'zone length $1'],
+[/^Sudėtingi ir neaiškūs ruožai \((\d+)\)$/,'Difficult and unclear sections ($1)'],[/^Greičio kameros \((\d+)\)$/,'Speed cameras ($1)'],
+[/^Tavo pažymėti pavojai maršrute \((\d+)\)$/,'Your marked hazards on the route ($1)'],[/^Įrašyti važiavimai \((\d+)\)$/,'Recorded rides ($1)'],
+[/^Vidutinio greičio ruožas \((.+)\)$/,'Average-speed zone ($1)'],
+[/^Kamerų duomenys: OpenStreetMap, atnaujinta (.+?)\.$/,'Camera data: OpenStreetMap, updated $1.'],
+[/^Maršrutas \((.+)\) ilgesnis už tavo kuro rezervą \((.+)\) – planuok pasipildymą\.$/,'The route ($1) is longer than your fuel range ($2) – plan a refuel.'],
+[/^Kritulių per 3 d\. ir šiandien: (.+?) mm(.*)$/s,(m,a,b)=>'Rain in the last 3 days and today: '+a+' mm'+b.replace(' – gruntas ir miško keliukai gali būti klampūs',' – dirt and forest tracks may be muddy').replace(' – gali būti drėgnų ruožų',' – some sections may be wet').replace(/Saulėlydis/,'Sunset')],
+[/^Iki maršruto pradžios (.+)$/,'To route start $1'],[/^Nukrypai (\d+) m( – tuoj perskaičiuosiu)?$/,(m,a,b)=>'Off route '+a+' m'+(b?' – recalculating soon':'')],
+[/^Liko (.+?) · ~(.+)$/,'$1 left · ~$2'],[/^· atvyksi (.+)$/,'· arrive $1'],
+[/^Po (.+?): (.+?) \((\d+) m\)$/,(m,a,b,c)=>'In '+a+': '+(I18N_D[b]||b)+' ('+c+' m)'],[/^· Degalinė po (.+)$/,'· Fuel station in $1'],
+[/^Vidutinio greičio ruožas – liko (.+)$/,'Average-speed zone – $1 left'],[/^Vidutinio greičio ruožas – iki pabaigos ~(.+)$/,'Average-speed zone – ~$1 to the end'],
+[/^Įvažiavai į vidutinio greičio ruožą(.*)$/,'Entered an average-speed zone$1'],
+[/^Greitis mažėja iki (\d+) km\/h po (.+)$/,'Speed limit drops to $1 km/h in $2'],[/^Greičio kalnelis po (.+)$/,'Speed bump in $1'],
+[/^(Kamera|Vid\. greičio ruožas|Greičio kamera) po (.+)$/,(m,a,b)=>(I18N_D[a]||a)+' in '+b],
+[/^(Švelniai|Staigiai|Staigus vingis) (dešinėn|kairėn)$/,(m,a,b)=>({'Švelniai':'Slight','Staigiai':'Sharp','Staigus vingis':'Sharp bend'}[a])+' '+I18N_D[b]],
+[/^(Švelniai|Staigiai|Staigus vingis) (dešinėn|kairėn) po (.+)$/,(m,a,b,c)=>({'Švelniai':'Slight','Staigiai':'Sharp','Staigus vingis':'Sharp bend'}[a])+' '+I18N_D[b]+' in '+c],
+[/^(Dešinėn|Kairėn) po (.+)$/,(m,a,b)=>I18N_D[a]+' in '+b],
+[/^Maršrutas perskaičiuotas – į pradinį grįši po (.+)$/,'Route recalculated – you will rejoin the original in $1'],
+[/^Nepavyko perskaičiuoti maršruto( – nėra interneto ryšio)?\. Bandysiu vėl po minutės\.$/,(m,a)=>'Could not recalculate the route'+(a?' – no internet connection':'')+'. Will retry in a minute.'],
+[/^(.+) taškai$/,'$1 points'],[/^Įrašas (.+)$/,'Recording $1'],[/^Tarpinis taškas$/,'Waypoint']
+];
+const I18N_S=[[/(\d+) val (\d+) min/g,'$1 h $2 min'],[/\(lengvas\)/g,'(easy)'],[/\(vidutinis\)/g,'(medium)'],[/\(sunkus\)/g,'(hard)'],[/ · alt\. /g,' · alt. ']];
+function tr1(t){if(Object.prototype.hasOwnProperty.call(I18N_D,t))return I18N_D[t];for(const [re,f] of I18N_R){if(re.test(t))return t.replace(re,f)}return null}
+function trx(core){let r=tr1(core);if(r==null){const ps=core.split(/( · | – |, |: )/);let ch=false;const o=ps.map((p,i)=>{if(i%2)return p;const x=tr1(p);if(x!=null){ch=true;return x}return p}).join('');r=ch?o:core}return I18N_S.reduce((a,[re,b])=>a.replace(re,b),r)}
+function tr(s){if(LANG!=='en'||!s||!/[A-Za-zĄČĘĖĮŠŲŪŽąčęėįšųūž]/.test(s))return s;const m=String(s).match(/^(\s*)([\s\S]*?)(\s*)$/);return m[1]+trx(m[2])+m[3]}
+const I18N_A=['placeholder','title','aria-label'];const I18N_O=new WeakMap();
+const i18nSkip=e=>/^(SCRIPT|STYLE|CANVAS|INPUT|TEXTAREA|IMG|svg|path)$/i.test(e.tagName)||(e.classList&&(e.classList.contains('leaflet-tile-pane')||e.classList.contains('leaflet-tile-container')));
+function trText(n){const v=n.nodeValue;if(!v||v.length<2)return;const o=I18N_O.get(n);if(o&&o.en===v)return;const t=tr(v);if(t!==v){I18N_O.set(n,{lt:v,en:t});n.nodeValue=t}}
+function trAttrs(e){if(!e.getAttribute)return;for(const a of I18N_A){const v=e.getAttribute(a);if(!v)continue;const t=tr(v);if(t!==v){e.setAttribute('data-lt-'+a,v);e.setAttribute(a,t)}}}
+function trTree(root){if(LANG!=='en'||!root)return;if(root.nodeType===3){trText(root);return}if(root.nodeType!==1||i18nSkip(root))return;trAttrs(root);const w=document.createTreeWalker(root,5,{acceptNode:n=>n.nodeType===1&&i18nSkip(n)?2:1});let n;while((n=w.nextNode()))n.nodeType===3?trText(n):trAttrs(n)}
+let i18nQ=[],i18nP=false;
+const i18nObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(x=>i18nQ.push([x,0]));else if(m.type==='characterData')i18nQ.push([m.target,0]);else i18nQ.push([m.target,1])}
+ if(!i18nP){i18nP=true;queueMicrotask(()=>{i18nP=false;const q=i18nQ;i18nQ=[];if(LANG!=='en')return;for(const [x,k] of q)if(x.isConnected)k?trAttrs(x):trTree(x)})}});
+function restoreLT(){const w=document.createTreeWalker(document.body,5);let n;while((n=w.nextNode())){if(n.nodeType===3){const o=I18N_O.get(n);if(o&&n.nodeValue===o.en)n.nodeValue=o.lt}else for(const a of I18N_A){const lt=n.getAttribute('data-lt-'+a);if(lt!=null){n.setAttribute(a,lt);n.removeAttribute('data-lt-'+a)}}}}
+function applyLang(){document.documentElement.lang=LANG;const b=$('#bLang');if(b)b.textContent=LANG==='en'?'LT':'EN';
+ if(LANG==='en'){document.title=I18N_D['Žvyrkelis – moto maršrutai'];trTree(document.body);i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_A})}
+ else{i18nObs.disconnect();i18nQ=[];restoreLT();document.title='Žvyrkelis – moto maršrutai'}}
+function setLang(l){LANG=l;try{localStorage.setItem('zv_lang',l)}catch(e){}applyLang();try{render()}catch(e){}try{renderMy()}catch(e){}}
 const toR=Math.PI/180;
 function hav(a,b){const dLa=(b[1]-a[1])*toR,dLo=(b[0]-a[0])*toR,h=Math.sin(dLa/2)**2+Math.cos(a[1]*toR)*Math.cos(b[1]*toR)*Math.sin(dLo/2)**2;return 12742000*Math.asin(Math.sqrt(h))}
 const llDist=(a,b)=>hav([a.lng,a.lat],[b.lng,b.lat]);
@@ -584,7 +734,7 @@ map.on('baselayerchange',e=>{curBase=e.layer;LS.set('base',e.name)});
 async function googleLayers(){
  if(!settings.gkey)return false;
  const key=settings.gkey;
- const mk=async body=>{const r=await fetch('https://tile.googleapis.com/v1/createSession?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({language:'lt-LT',region:'LT'},body))});const j=await r.json();if(!j.session)throw new Error((j.error&&j.error.message)||'Google sesija nepavyko');return j.session};
+ const mk=async body=>{const r=await fetch('https://tile.googleapis.com/v1/createSession?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({language:LOC(),region:'LT'},body))});const j=await r.json();if(!j.session)throw new Error((j.error&&j.error.message)||'Google sesija nepavyko');return j.session};
  const tl=(s,mx)=>L.tileLayer(`https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=${s}&key=${encodeURIComponent(key)}`,{maxZoom:21,maxNativeZoom:mx,attribution:'Žemėlapio duomenys ©Google'});
  try{
   const [a,b,c,d]=await Promise.all([mk({mapType:'roadmap'}),mk({mapType:'satellite'}),mk({mapType:'satellite',layerTypes:['layerRoadmap']}),mk({mapType:'terrain',layerTypes:['layerRoadmap']})]);
@@ -648,7 +798,7 @@ function fillInputs(){
  if(document.activeElement!==$('#qB'))$('#qB').value=b?(b.name||b.lat.toFixed(5)+', '+b.lng.toFixed(5)):'';
 }
 async function revName(p){
- try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.lat}&lon=${p.lng}&zoom=14&accept-language=lt`);const j=await r.json();const a=j.address||{};
+ try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.lat}&lon=${p.lng}&zoom=14&accept-language=${LANG==='en'?'en,lt':'lt'}`);const j=await r.json();const a=j.address||{};
   p.name=a.village||a.town||a.city||a.hamlet||a.suburb||a.municipality||(j.display_name||'').split(',')[0]||'';fillInputs();drawPts();
  }catch(e){}
 }
@@ -683,7 +833,7 @@ function drawHaz(){
  lyr.haz.clearLayers();
  for(const z of HAZ.list()){
   L.marker([z.lat,z.lng],{icon:L.divIcon({className:'',html:`<div class="hzic">${HAZI}</div>`,iconSize:[26,26],iconAnchor:[13,22]}),zIndexOffset:550})
-   .bindPopup(`<div class="pm"><b>${esc(HAZT[z.type]||'Pavojus')}</b><small>Pažymėta ${new Date(z.t).toLocaleDateString('lt-LT')}</small><button data-act="hazDel" data-id="${esc(z.id)}">Pašalinti žymą</button></div>`).addTo(lyr.haz);
+   .bindPopup(`<div class="pm"><b>${esc(HAZT[z.type]||'Pavojus')}</b><small>Pažymėta ${new Date(z.t).toLocaleDateString(LOC())}</small><button data-act="hazDel" data-id="${esc(z.id)}">Pašalinti žymą</button></div>`).addTo(lyr.haz);
  }
 }
 
@@ -988,7 +1138,7 @@ function envNote(){
  if(safeMode)t+='<p class="note">Naudojamas supaprastintas maršruto profilis: kelio būklė ir brastos parenkant kelią nevertinamos, bet žemėlapyje vis tiek pažymimos.</p>';
  if(e.rain3!=null){
   t+=`<p class="note${e.rain3>=15?' alert':''}">Kritulių per 3 d. ir šiandien: ${nf(e.rain3)} mm${e.rain3>=15?' – gruntas ir miško keliukai gali būti klampūs':e.rain3>=8?' – gali būti drėgnų ruožų':''}.`;
-  if(e.sunset){const ss=new Date(e.sunset);t+=` Saulėlydis ${ss.toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'})}.`;if(R&&Date.now()+R.time*3600e3>ss.getTime()&&Date.now()<ss.getTime()+6*3600e3)t+=' <span class="warn">Išvažiavus dabar, į tikslą atvyksi po saulėlydžio.</span>'}
+  if(e.sunset){const ss=new Date(e.sunset);t+=` Saulėlydis ${ss.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}.`;if(R&&Date.now()+R.time*3600e3>ss.getTime()&&Date.now()<ss.getTime()+6*3600e3)t+=' <span class="warn">Išvažiavus dabar, į tikslą atvyksi po saulėlydžio.</span>'}
   t+='</p>';
  }
  if(e.bigArea)t+='<p class="note">Maršrutas labai ilgas – pelkių ir degalinių paieška išjungta.</p>';
@@ -1013,9 +1163,9 @@ function renderDet(){
   if(!n)h+=`<p class="empty">${S.env.camErr?esc(S.env.camErr):'Maršrute greičio kamerų nerasta.'}</p>`;
   const it=[...(R.cams||[]).map(c=>({at:c.at,t:'Greičio kamera'+(c.max?' · '+c.max+' km/h':'')})),...(R.avg||[]).map(s=>({at:s.at1,t:`Vidutinio greičio ruožas (${km(s.at2-s.at1)})`+(s.max?' · '+s.max+' km/h':'')}))].sort((a,b)=>a.at-b.at);
   it.forEach(x=>{h+=`<div class="mine"><div><b>${esc(x.t)}</b><small>${km(x.at)} nuo pradžios</small></div></div>`});
-  if(S.env.camT)h+=`<p class="note">Kamerų duomenys: OpenStreetMap, atnaujinta ${new Date(S.env.camT).toLocaleString('lt-LT',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}. Ne visos kameros gali būti pažymėtos – visada laikykis kelio ženklų.</p>`;
+  if(S.env.camT)h+=`<p class="note">Kamerų duomenys: OpenStreetMap, atnaujinta ${new Date(S.env.camT).toLocaleString(LOC(),{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}. Ne visos kameros gali būti pažymėtos – visada laikykis kelio ženklų.</p>`;
  }
- if((R.haz||[]).length){h+=`<h3>Tavo pažymėti pavojai maršrute (${R.haz.length})</h3>`;R.haz.forEach(z=>{h+=`<div class="mine"><div><b>${esc(HAZT[z.type]||'Pavojus')}</b><small>${km(z.at)} nuo pradžios · pažymėta ${new Date(z.t).toLocaleDateString('lt-LT')}</small></div></div>`})}
+ if((R.haz||[]).length){h+=`<h3>Tavo pažymėti pavojai maršrute (${R.haz.length})</h3>`;R.haz.forEach(z=>{h+=`<div class="mine"><div><b>${esc(HAZT[z.type]||'Pavojus')}</b><small>${km(z.at)} nuo pradžios · pažymėta ${new Date(z.t).toLocaleDateString(LOC())}</small></div></div>`})}
  if(R.fuel&&R.fuel.length){h+=`<h3>Degalinės pakeliui (iki 1,5 km)</h3>`;R.fuel.forEach(f=>{h+=`<div class="mine"><div><b>${esc(f.name)}</b><small>${km(f.at)} nuo pradžios · ${Math.round(f.off)} m į šoną</small></div></div>`})}
  if(R.total/1000>settings.fuel)h+=`<p class="note alert">Maršrutas (${km(R.total)}) ilgesnis už tavo kuro rezervą (${settings.fuel} km) – planuok pasipildymą.</p>`;
  h+=`<h3>Kiti veiksmai</h3><div class="ex"><button class="btn sm" data-act="copyLink">Kopijuoti nuorodą</button><button class="btn sm" data-act="save">Išsaugoti</button><button class="btn sm" data-act="rev">Atvirkščia kryptimi</button></div>
@@ -1031,7 +1181,7 @@ function drawElev(){
   const W=fig.clientWidth,H=fig.clientHeight,dpr=devicePixelRatio||1;if(!W)return;
   cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
   const es=R.co.map(p=>p[2]).filter(v=>v!=null);
-  if(es.length<2){g.fillStyle=getComputedStyle(document.body).color;g.font='14px Barlow';g.fillText('Aukščio duomenų nėra',10,24);return}
+  if(es.length<2){g.fillStyle=getComputedStyle(document.body).color;g.font='14px Barlow';g.fillText(tr('Aukščio duomenų nėra'),10,24);return}
   let mn=Math.min(...es),mx=Math.max(...es);if(mx-mn<20){mx=mn+20}
   const px=i=>R.cum[i]/R.total*(W-8)+4,py=v=>H-14-(v-mn)/(mx-mn)*(H-34);
   g.beginPath();g.moveTo(px(0),H-14);R.co.forEach((p,i)=>{if(p[2]!=null)g.lineTo(px(i),py(p[2]))});g.lineTo(px(R.co.length-1),H-14);g.closePath();
@@ -1051,13 +1201,13 @@ function renderMy(){
  const list=LS.get('saved',[]);
  let h=`<div class="ex"><button class="btn sm" data-act="free">Važiuoti be maršruto (kamerų įspėjimai)</button></div>${isApp()?'':'<div class="ex"><button class="btn pri sm" data-act="install">Įdiegti programėlę telefone</button></div>'}<div class="ex"><button class="btn sm" data-act="imp">Įkelti GPX</button><button class="btn sm" data-act="openSet">Nustatymai</button><a class="btn sm" style="text-decoration:none;color:inherit" href="https://revolut.me/andriustuz" target="_blank" rel="noopener">☕ Paremti autorių</a><a class="btn sm" style="text-decoration:none;color:inherit" href="mailto:andriux29@gmail.com?subject=%C5%BDvyrkelis%20%E2%80%93%20pasi%C5%ABlymas&amp;body=K%C4%85%20pasteb%C4%97jai%20arba%20k%C4%85%20si%C5%ABlai%20patobulinti%3A%0A%0A%0AKur%20%28vieta%2C%20mar%C5%A1rutas%29%2C%20jei%20aktualu%3A%0A">💬 Pasiūlyti patobulinimą</a></div>`;
  const dr=LS.get('recDraft',null);
- if(dr&&dr.pts&&dr.pts.length>1&&!REC.on)h+=`<div class="mine"><div><b class="warn">Neišsaugotas įrašas</b><small>${km(dr.dist)} · ${new Date(dr.t0).toLocaleString('lt-LT')}</small></div><button class="btn sm" data-act="draftSave">Išsaugoti</button><button class="ic" data-act="draftDel" aria-label="Ištrinti">✕</button></div>`;
+ if(dr&&dr.pts&&dr.pts.length>1&&!REC.on)h+=`<div class="mine"><div><b class="warn">Neišsaugotas įrašas</b><small>${km(dr.dist)} · ${new Date(dr.t0).toLocaleString(LOC())}</small></div><button class="btn sm" data-act="draftSave">Išsaugoti</button><button class="ic" data-act="draftDel" aria-label="Ištrinti">✕</button></div>`;
  const trs=LS.get('tracks',[]);
  h+=`<h3>Įrašyti važiavimai (${trs.length})</h3>`;
  if(!trs.length)h+='<p class="empty">Įrašų dar nėra. Važiuojant spausk mygtuką „Įrašyti“ apačioje dešinėje.</p>';
  trs.forEach((t,i)=>{h+=`<div class="mine" style="flex-wrap:wrap"><div style="min-width:60%"><b>${esc(t.name)}</b><small>${km(t.dist)} · ${hm((t.t1-t.t0)/3600e3)}</small></div><button class="ic" data-act="trDel" data-i="${i}" aria-label="Ištrinti">✕</button><div class="ex" style="width:100%;margin:4px 0 0"><button class="btn sm" data-act="trShow" data-i="${i}">Rodyti</button><button class="btn sm" data-act="trGpx" data-i="${i}">GPX</button><button class="btn sm" data-act="trShare" data-i="${i}">Dalintis</button><button class="btn sm" data-act="trRoute" data-i="${i}">Kaip maršrutą</button></div></div>`});
  const ln=LS.get('lastNav',null);
- if(ln&&ln.co){h+=`<h3>Paskutinis navigacijos maršrutas</h3><div class="mine"><div><b>${esc(ln.name)}</b><small>${km(ln.total)} · ${new Date(ln.t).toLocaleString('lt-LT')} · veikia ir be interneto</small></div><button class="btn sm" data-act="lastNav">Atidaryti</button></div>`}
+ if(ln&&ln.co){h+=`<h3>Paskutinis navigacijos maršrutas</h3><div class="mine"><div><b>${esc(ln.name)}</b><small>${km(ln.total)} · ${new Date(ln.t).toLocaleString(LOC())} · veikia ir be interneto</small></div><button class="btn sm" data-act="lastNav">Atidaryti</button></div>`}
  h+='<h3>Išsaugoti maršrutai</h3>';
  if(!list.length)h+='<p class="empty">Išsaugotų maršrutų dar nėra. Apskaičiavęs maršrutą, „Detalėse“ spausk „Išsaugoti“.</p>';
  list.forEach((r,i)=>{h+=`<div class="mine"><div><b>${esc(r.name)}</b><small>${esc(r.date)} · ${esc(r.km)} · ${esc(r.lvl)}</small></div><button class="btn sm" data-act="load" data-i="${i}">Atidaryti</button><button class="ic" data-act="del" data-i="${i}" aria-label="Ištrinti">✕</button></div>`});
@@ -1066,11 +1216,11 @@ function renderMy(){
 }
 
 /* ---------- GPX ir dalinimasis ---------- */
-function routeName(R){const a=S.wps[0],b=S.wps[S.wps.length-1];return `${(a&&a.name)||'Pradžia'} – ${(b&&b.name)||'Tikslas'} (${R.L.name.toLowerCase()})`}
+function routeName(R){const a=S.wps[0],b=S.wps[S.wps.length-1];return tr(`${(a&&a.name)||'Pradžia'} – ${(b&&b.name)||'Tikslas'} (${R.L.name.toLowerCase()})`)}
 function gpx(R){
  const x=s=>esc(s),t=new Date().toISOString();
  let w='';
- const wpt=(lat,lng,name,desc,sym)=>`<wpt lat="${lat.toFixed(6)}" lon="${lng.toFixed(6)}"><name>${x(name)}</name>${desc?`<desc>${x(desc)}</desc>`:''}<sym>${sym}</sym></wpt>\n`;
+ const wpt=(lat,lng,name,desc,sym)=>`<wpt lat="${lat.toFixed(6)}" lon="${lng.toFixed(6)}"><name>${x(tr(name))}</name>${desc?`<desc>${x(tr(desc))}</desc>`:''}<sym>${sym}</sym></wpt>\n`;
  const a=S.wps[0],b=S.wps[S.wps.length-1];
  w+=wpt(a.lat,a.lng,'Pradžia: '+(a.name||''),'', 'Flag, Green');
  R.secs.forEach((s,k)=>{const p=R.co[s.i];w+=wpt(p[1],p[0],`Sudėtinga ${k+1}: ${[...s.rs][0]}`,`${[...s.rs].join(', ')}. Ilgis ${Math.round(s.end-s.start)} m.`,'Danger Area')});
@@ -1303,7 +1453,7 @@ function recStop(){
 function recAsk(tr){
  REC.pending=tr;const t1=tr.pts[tr.pts.length-1][3],d=new Date(tr.t0);
  $('#recInfo').textContent=`${km(tr.dist)} · ${hm((t1-tr.t0)/3600e3)} · ${tr.pts.length} taškai`;
- $('#recName').value='Įrašas '+d.toLocaleDateString('lt-LT')+' '+d.toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'});
+ $('#recName').value='Įrašas '+d.toLocaleDateString(LOC())+' '+d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
  $('#recdlg').hidden=false;
 }
 function trackGpx(name,tr){
@@ -1419,7 +1569,7 @@ function onPos(pos){
   $('#navb').classList.toggle('off',off);$('#nvRe').hidden=!off;
   const toStart=off&&done<1;
   $('#nvMain').textContent=N.rerouting?'Perskaičiuojamas maršrutas…':off?(toStart||!N.joined?`Iki maršruto pradžios ${km(best)}`:`Nukrypai ${Math.round(best)} m${best>100?' – tuoj perskaičiuosiu':''}`):`Liko ${km(left)} · ~${hm(R.time*(left/R.total))}`;
-  if(!off&&!N.rerouting){const eta=new Date(Date.now()+R.time*(left/R.total)*3600e3);$('#nvMain').innerHTML=`Liko ${km(left)} · ~${hm(R.time*(left/R.total))} <small>· atvyksi ${eta.toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'})}</small>`}
+  if(!off&&!N.rerouting){const eta=new Date(Date.now()+R.time*(left/R.total)*3600e3);$('#nvMain').innerHTML=`Liko ${km(left)} · ~${hm(R.time*(left/R.total))} <small>· atvyksi ${eta.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}</small>`}
   const nx=R.secs.find(s=>s.end>done);
   t=nx?(nx.start<=done?`Dabar: ${[...nx.rs][0]} (liko ${Math.round(nx.end-done)} m)`:`Po ${km(nx.start-done)}: ${[...nx.rs][0]} (${Math.max(10,Math.round(nx.end-nx.start))} m)`):'Sudėtingų ruožų priekyje nėra';
   const nf_=(R.fuel||[]).find(f=>f.at>done);if(nf_)t+=` · Degalinė po ${km(nf_.at-done)}`;
@@ -1475,7 +1625,7 @@ function onType(e){
  if(m){sugItems=[{lat:+m[1],lng:+m[2],name:'',sub:'Koordinatės'}];showSug();return}
  sugT=setTimeout(async()=>{
   try{const b=map.getBounds();
-   const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=lt&q=${encodeURIComponent(q)}&viewbox=${b.getWest()},${b.getNorth()},${b.getEast()},${b.getSouth()}`);
+   const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=${LANG==='en'?'en,lt':'lt'}&q=${encodeURIComponent(q)}&viewbox=${b.getWest()},${b.getNorth()},${b.getEast()},${b.getSouth()}`);
    const j=await r.json();
    if(document.activeElement!==inp||inp.value.trim()!==q)return;
    sugItems=j.map(x=>({lat:+x.lat,lng:+x.lon,name:x.name||x.display_name.split(',')[0],sub:x.display_name.split(',').slice(1,4).join(',').trim()}));sugHist=false;showSug();
@@ -1506,7 +1656,7 @@ function openSet(){$('#sKey').value=settings.gkey;$('#sFuel').value=settings.fue
 async function demo(){
  busy(true);
  try{
-  const g=async q=>{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=lt&countrycodes=lt&q=${encodeURIComponent(q)}`);const j=await r.json();if(!j[0])throw new Error(q);return {lat:+j[0].lat,lng:+j[0].lon,name:j[0].name}};
+  const g=async q=>{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=${LANG==='en'?'en,lt':'lt'}&countrycodes=lt&q=${encodeURIComponent(q)}`);const j=await r.json();if(!j[0])throw new Error(q);return {lat:+j[0].lat,lng:+j[0].lon,name:j[0].name}};
   const a=await g('Priekulė, Klaipėdos rajonas');const b=await g('Šilutė');addHist(a);addHist(b);
   pushHist();S.wps=[a,b];S.rw={};S.nogos=[];drawPts();fillInputs();computeAll();
  }catch(e){busy(false);toast('Nepavyko rasti vietovės: '+e.message)}
@@ -1549,7 +1699,7 @@ function act(a,el){
   case 'trRoute':{const t=LS.get('tracks',[])[+el.dataset.i];if(t)importGpx(trackFile(t.name,t));break}
   case 'trDel':{const l=LS.get('tracks',[]);l.splice(+el.dataset.i,1);LS.set('tracks',l);renderMy();break}
   case 'copyLink':copy(shareLink()).then(ok=>toast(ok?'Nuoroda nukopijuota':'Nepavyko nukopijuoti'));break;
-  case 'save':{if(!R)break;const list=LS.get('saved',[]);list.unshift({name:routeName(R),date:new Date().toLocaleDateString('lt-LT'),km:km(R.total),lvl:R.L.name,w:viewList(),n:S.nogos,l:R.L.id});LS.set('saved',list.slice(0,50));toast('Išsaugota skiltyje „Mano“');break}
+  case 'save':{if(!R)break;const list=LS.get('saved',[]);list.unshift({name:routeName(R),date:new Date().toLocaleDateString(LOC()),km:km(R.total),lvl:R.L.name,w:viewList(),n:S.nogos,l:R.L.id});LS.set('saved',list.slice(0,50));toast('Išsaugota skiltyje „Mano“');break}
   case 'rev':pushHist();S.wps.reverse();for(const k in S.rw)S.rw[k].reverse();drawPts();fillInputs();schedule();break;
   case 'load':{const r=LS.get('saved',[])[+el.dataset.i];if(!r)break;pushHist();S.wps=r.w;S.rw={};S.nogos=r.n||[];S.sel=r.l+'-0';drawPts();fillInputs();computeAll();tab('alt');break}
   case 'del':{const list=LS.get('saved',[]);list.splice(+el.dataset.i,1);LS.set('saved',list);renderMy();break}
@@ -1571,6 +1721,7 @@ $('#handle').addEventListener('click',()=>{const s=$('#sheet');s.dataset.s=s.dat
 $('#bUndo').addEventListener('click',undo);
 $('#bClear').addEventListener('click',()=>{pushHist();S.wps=[null,null];S.rw={};S.nogos=[];S.routes=[];S.sel=null;S.err=null;lyr.imp.clearLayers();drawPts();fillInputs();render();drawEnv()});
 $('#bSet').addEventListener('click',openSet);
+$('#bLang').addEventListener('click',()=>setLang(LANG==='en'?'lt':'en'));
 $('#bSwap').addEventListener('click',()=>act('rev'));
 $('#bLoc').addEventListener('click',()=>{
  if(!navigator.geolocation){toast('GPS nepalaikomas');return}
@@ -1607,6 +1758,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
  render();drawPts();drawHaz();
  if(loadHash()){drawPts();fillInputs();computeAll()}
  setTimeout(measure,50);
+ applyLang();
 })();
 }
 </script>
